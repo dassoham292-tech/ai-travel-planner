@@ -31,45 +31,91 @@ app = FastAPI(title="AI Travel Planner")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
+
 # ---------------------------------------------------------------------------
 # Database
 # ---------------------------------------------------------------------------
-def init_db() -> None:
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS users (
-                id TEXT PRIMARY KEY,
-                name TEXT NOT NULL,
-                email TEXT UNIQUE NOT NULL,
-                password_hash TEXT NOT NULL,
-                created_at TEXT NOT NULL
-            )
-            """
-        )
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS trips (
-                id TEXT PRIMARY KEY,
-                user_id TEXT NOT NULL,
-                destination TEXT NOT NULL,
-                country TEXT,
-                image_url TEXT,
-                start_date TEXT,
-                duration INTEGER NOT NULL,
-                budget TEXT NOT NULL,
-                companions TEXT NOT NULL,
-                interests TEXT NOT NULL,
-                itinerary TEXT NOT NULL,
-                total_cost REAL,
-                is_public INTEGER NOT NULL DEFAULT 0,
-                share_token TEXT UNIQUE,
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-            )
-            """
-        )
+import psycopg2
+from psycopg2.extras import RealDictCursor
+
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+
+
+class DBConnection:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def execute(self, sql, params=()):
+        sql = sql.replace("?", "%s")
+        with self.conn.cursor() as cur:
+            cur.execute(sql, params)
+            return cur
+
+    def commit(self):
+        self.conn.commit()
+
+    def close(self):
+        self.conn.close()
+
+
+@contextmanager
+def get_db():
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL is not configured")
+
+    raw_conn = psycopg2.connect(DATABASE_URL)
+    raw_conn.cursor_factory = RealDictCursor
+    conn = DBConnection(raw_conn)
+
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+def init_db():
+    if not DATABASE_URL:
+        print("DATABASE_URL is not configured. Database initialization skipped.")
+        return
+
+    with psycopg2.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    email TEXT UNIQUE NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+            """)
+
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS trips (
+                    id TEXT PRIMARY KEY,
+                    user_id TEXT NOT NULL,
+                    destination TEXT NOT NULL,
+                    country TEXT,
+                    image_url TEXT,
+                    start_date TEXT,
+                    duration INTEGER NOT NULL,
+                    budget TEXT NOT NULL,
+                    companions TEXT NOT NULL,
+                    interests TEXT NOT NULL,
+                    itinerary TEXT NOT NULL,
+                    total_cost DOUBLE PRECISION,
+                    is_public INTEGER NOT NULL DEFAULT 0,
+                    share_token TEXT UNIQUE,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                )
+            """)
+
         conn.commit()
+
+
+init_db()
+
 
 
 @contextmanager
