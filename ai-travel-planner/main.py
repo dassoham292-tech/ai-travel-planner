@@ -46,9 +46,9 @@ class DBConnection:
 
     def execute(self, sql, params=()):
         sql = sql.replace("?", "%s")
-        with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
-            cur.execute(sql, params)
-            return cur
+        cur = self.conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute(sql, params)
+        return cur
 
     def commit(self):
         self.conn.commit()
