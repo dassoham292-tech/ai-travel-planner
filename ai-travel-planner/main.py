@@ -46,7 +46,7 @@ class DBConnection:
 
     def execute(self, sql, params=()):
         sql = sql.replace("?", "%s")
-        with self.conn.cursor() as cur:
+        with self.conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute(sql, params)
             return cur
 
@@ -55,7 +55,19 @@ class DBConnection:
 
     def close(self):
         self.conn.close()
+        
+@contextmanager
+def get_db():
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL is not configured")
 
+    conn = psycopg2.connect(DATABASE_URL)
+
+    try:
+        yield DBConnection(conn)
+    finally:
+        conn.close()
+        
 def init_db():
     if not DATABASE_URL:
         print("DATABASE_URL is not configured. Database initialization skipped.")
