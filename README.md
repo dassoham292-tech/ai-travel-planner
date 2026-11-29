@@ -10,18 +10,15 @@ View the deployed project here: [AI Travel Planner](https://ai-travel-planner-fo
 
 ### Trip Planning
 
-![AI Travel Planner trip planning page](<img width="1917" height="908" alt="Screenshot 2026-11-29 110342" src="https://github.com/user-attachments/assets/64a58579-184c-4bb5-bbe7-b588cc7c985e" />
-)
+<img width="1917" height="908" alt="AI Travel Planner trip planning page" src="https://github.com/user-attachments/assets/64a58579-184c-4bb5-bbe7-b588cc7c985e" />
 
 ### Generated Itinerary and Interactive Map
 
-![Generated itinerary and map](<img width="1917" height="912" alt="Screenshot 2026-11-29 110536" src="https://github.com/user-attachments/assets/86115bd4-af3b-474f-9289-0c56e08d39d5" />
-)
+<img width="1917" height="912" alt="Generated itinerary and interactive map" src="https://github.com/user-attachments/assets/86115bd4-af3b-474f-9289-0c56e08d39d5" />
 
 ### Sign In
 
-![Sign-in dialog](<img width="1917" height="905" alt="Screenshot 2026-11-29 110552" src="https://github.com/user-attachments/assets/5d261ba4-7f8a-4109-ac4c-a179e5840752" />
-)
+<img width="1917" height="905" alt="Sign-in dialog" src="https://github.com/user-attachments/assets/5d261ba4-7f8a-4109-ac4c-a179e5840752" />
 
 ## Setup & Run
 
