@@ -3,7 +3,6 @@ import hmac
 import json
 import os
 import secrets
-import sqlite3
 import urllib.parse
 import urllib.request
 from contextlib import contextmanager
@@ -522,7 +521,7 @@ Rules:
 # ---------------------------------------------------------------------------
 # Saved Trips Routes
 # ---------------------------------------------------------------------------
-def format_trip(row: sqlite3.Row) -> dict[str, Any]:
+def format_trip(row) -> dict[str, Any]:
     return {
         "id": row["id"],
         "userId": row["user_id"],
