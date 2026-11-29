@@ -329,9 +329,9 @@ function initForms() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Authentication failed");
-
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `Server error (${res.status})`);
+      
       state.user = data.user;
       renderAuthArea();
       closeAuthModal();
